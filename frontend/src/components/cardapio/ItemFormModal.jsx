@@ -72,14 +72,17 @@ export function ItemFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/50 p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 backdrop-blur-[2px] p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="item-form-titulo"
     >
-      <div className="w-full max-w-lg bg-white border border-zinc-200 rounded-2xl shadow-lg p-6">
+      <div className="w-full max-w-lg bg-white border border-zinc-200 rounded-3xl shadow-xl p-6 sm:p-7">
         <div className="flex items-center justify-between mb-4">
-          <h2 id="item-form-titulo" className="text-lg font-bold text-zinc-900">
+          <h2
+            id="item-form-titulo"
+            className="font-display text-xl font-bold text-zinc-900"
+          >
             {emEdicao ? 'Editar item do cardápio' : 'Novo item do cardápio'}
           </h2>
           <button
