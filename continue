@@ -1,0 +1,8 @@
+Olá! Estou retomando o projeto Cardápio Digital (Sistemas de Informação - Desenvolvimento Front-end).
+Já concluímos toda a concepção SDD, as specs em specs/, a documentação em docs/ e o database/schema.sql.
+Por favor, leia o HANDOFF.md, CLAUDE.md e execute a Etapa 2 (Segunda-feira):
+- Inicializar o projeto frontend em React + Vite + Tailwind v4 no diretório frontend/
+- Instalar e configurar @tanstack/react-query, react-router-dom e @supabase/supabase-js
+- Configurar .env, vercel.json e .gitignore
+- Criar a camada de serviços Supabase, o AuthContext e o esqueleto de rotas protegidas (RotaPrivada e RotaAdmin)
+Lembre-se da regra: código simples e didático em JS puro, sem bibliotecas de componentes prontos, e pare para validação ao fim da etapa com resumo, conceito aplicado e commit sugerido.
