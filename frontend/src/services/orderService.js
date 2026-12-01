@@ -1,7 +1,8 @@
 import { supabase } from './supabaseClient'
+import { getTableByNumber } from './tableService'
 
 /**
- * Cria um novo pedido com seus respectivos itens.
+ * Cria um novo pedido com seus respectivos itens, vinculando mesa_id e valor_total.
  */
 export async function createOrder({ mesa, itens = [], chamouGarcom = false }) {
   const mesaNumero = Number(mesa)
@@ -9,11 +10,30 @@ export async function createOrder({ mesa, itens = [], chamouGarcom = false }) {
     throw new Error('Número da mesa inválido.')
   }
 
+  const valorTotal = itens.reduce(
+    (acc, item) => acc + Number(item.preco) * item.quantidade,
+    0
+  )
+
+  let mesaId = null
+  try {
+    const mesaRegistro = await getTableByNumber(mesaNumero)
+    mesaId = mesaRegistro?.id ?? null
+  } catch {
+    mesaId = null
+  }
+
+  const { data: authData } = await supabase.auth.getUser()
+  const userId = authData?.user?.id ?? null
+
   const { data: pedido, error: erroPedido } = await supabase
     .from('orders')
     .insert([
       {
         mesa: mesaNumero,
+        mesa_id: mesaId,
+        user_id: userId,
+        valor_total: Number(valorTotal.toFixed(2)),
         status: 'pendente',
         chamou_garcom: chamouGarcom,
       },

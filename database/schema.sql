@@ -13,6 +13,7 @@ DROP FUNCTION IF EXISTS public.is_admin();
 DROP TABLE IF EXISTS public.order_items CASCADE;
 DROP TABLE IF EXISTS public.orders CASCADE;
 DROP TABLE IF EXISTS public.menu_items CASCADE;
+DROP TABLE IF EXISTS public.mesas CASCADE;
 DROP TABLE IF EXISTS public.profiles CASCADE;
 
 -- ------------------------------------------------------------------------------
@@ -114,11 +115,50 @@ CREATE POLICY "Admin pode excluir itens"
     USING (public.is_admin());
 
 -- ------------------------------------------------------------------------------
--- 4. TABELA ORDERS (PEDIDOS E CHAMADOS)
+-- 4. TABELA MESAS (MESAS DO RESTAURANTE)
+-- ------------------------------------------------------------------------------
+CREATE TABLE public.mesas (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    numero INTEGER NOT NULL UNIQUE CHECK (numero > 0),
+    capacidade INTEGER NOT NULL DEFAULT 4 CHECK (capacidade > 0),
+    status TEXT NOT NULL DEFAULT 'livre' CHECK (status IN ('livre', 'ocupada', 'reservada')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.mesas ENABLE ROW LEVEL SECURITY;
+
+-- Leitura pública para que clientes e equipe identifiquem a mesa
+CREATE POLICY "Leitura de mesas publica"
+    ON public.mesas FOR SELECT
+    TO anon, authenticated
+    USING (true);
+
+-- Apenas admin pode criar, editar ou excluir mesas
+CREATE POLICY "Admin pode inserir mesas"
+    ON public.mesas FOR INSERT
+    TO authenticated
+    WITH CHECK (public.is_admin());
+
+CREATE POLICY "Admin pode atualizar mesas"
+    ON public.mesas FOR UPDATE
+    TO authenticated
+    USING (public.is_admin())
+    WITH CHECK (public.is_admin());
+
+CREATE POLICY "Admin pode excluir mesas"
+    ON public.mesas FOR DELETE
+    TO authenticated
+    USING (public.is_admin());
+
+-- ------------------------------------------------------------------------------
+-- 5. TABELA ORDERS (PEDIDOS E CHAMADOS)
 -- ------------------------------------------------------------------------------
 CREATE TABLE public.orders (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     mesa INTEGER NOT NULL CHECK (mesa > 0),
+    mesa_id UUID REFERENCES public.mesas(id) ON DELETE SET NULL,
+    user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    valor_total NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (valor_total >= 0),
     status TEXT NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente', 'atendido', 'cancelado')),
     chamou_garcom BOOLEAN NOT NULL DEFAULT false,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -191,6 +231,9 @@ GRANT SELECT, UPDATE ON TABLE public.profiles TO authenticated;
 GRANT SELECT ON TABLE public.menu_items TO anon, authenticated;
 GRANT INSERT, UPDATE, DELETE ON TABLE public.menu_items TO authenticated;
 
+GRANT SELECT ON TABLE public.mesas TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON TABLE public.mesas TO authenticated;
+
 GRANT SELECT, INSERT ON TABLE public.orders TO anon, authenticated;
 GRANT UPDATE ON TABLE public.orders TO authenticated;
 
@@ -200,6 +243,14 @@ GRANT UPDATE, DELETE ON TABLE public.order_items TO authenticated;
 -- ------------------------------------------------------------------------------
 -- 6. DADOS INICIAIS DE TESTE (SEEDS)
 -- ------------------------------------------------------------------------------
+INSERT INTO public.mesas (numero, capacidade, status) VALUES
+(1, 4, 'livre'),
+(2, 4, 'livre'),
+(3, 2, 'livre'),
+(4, 6, 'livre'),
+(5, 4, 'ocupada'),
+(6, 8, 'reservada');
+
 INSERT INTO public.menu_items (nome, descricao, preco, categoria, disponivel) VALUES
 ('X-Burger Artesanal', 'Pão brioche, blend 160g, queijo cheddar e maionese da casa.', 28.50, 'Lanches', true),
 ('Batata Frita Rústica', 'Porção de batatas com alecrim e páprica defumada.', 18.00, 'Porções', true),

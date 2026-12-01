@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
 import { AuthProvider } from './contexts/AuthContext'
 import { AdminCardapioPage } from './pages/AdminCardapioPage'
+import { AdminMesasPage } from './pages/AdminMesasPage'
 import { CardapioClientePage } from './pages/CardapioClientePage'
 import { FilaPedidosPage } from './pages/FilaPedidosPage'
 import { LoginPage } from './pages/LoginPage'
@@ -39,6 +40,7 @@ export function App() {
                 {/* Rotas Exclusivas do Administrador */}
                 <Route element={<RotaAdmin />}>
                   <Route path="/admin/itens" element={<AdminCardapioPage />} />
+                  <Route path="/admin/mesas" element={<AdminMesasPage />} />
                 </Route>
               </Route>
             </Route>

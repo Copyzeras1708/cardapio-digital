@@ -68,9 +68,14 @@ export function AppLayout() {
               </NavLink>
 
               {isAdmin && (
-                <NavLink to="/admin/itens" className={linkClass}>
-                  Cardápio (Admin)
-                </NavLink>
+                <>
+                  <NavLink to="/admin/itens" className={linkClass}>
+                    Cardápio (Admin)
+                  </NavLink>
+                  <NavLink to="/admin/mesas" className={linkClass}>
+                    Mesas (Admin)
+                  </NavLink>
+                </>
               )}
 
               <Link
@@ -120,9 +125,14 @@ export function AppLayout() {
           </NavLink>
 
           {isAdmin && (
-            <NavLink to="/admin/itens" className={linkClass}>
-              Cardápio (Admin)
-            </NavLink>
+            <>
+              <NavLink to="/admin/itens" className={linkClass}>
+                Cardápio (Admin)
+              </NavLink>
+              <NavLink to="/admin/mesas" className={linkClass}>
+                Mesas (Admin)
+              </NavLink>
+            </>
           )}
 
           <Link
